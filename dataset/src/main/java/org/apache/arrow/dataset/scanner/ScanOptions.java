@@ -20,7 +20,15 @@ import java.nio.ByteBuffer;
 import java.util.Optional;
 import org.apache.arrow.util.Preconditions;
 
-/** Options used during scanning. */
+/**
+ * Options used during scanning.
+ *
+ * <p>The batch size limits the number of rows returned per batch. When scanning an Arrow IPC
+ * file, the scanner can split a record batch into smaller batches but does not combine successive
+ * record batches to reach the limit. For example, given two unfiltered record batches of 6 and 4
+ * rows, a batch size of 4 yields batches of 4, 2, and 4 rows. A batch size of 16 yields the
+ * original batches of 6 and 4 rows.
+ */
 public class ScanOptions {
   private final long batchSize;
   private final Optional<String[]> columns;
@@ -33,7 +41,7 @@ public class ScanOptions {
    * Constructor.
    *
    * @param columns Projected columns. Empty for scanning all columns.
-   * @param batchSize Maximum row number of each returned {@link
+   * @param batchSize Maximum number of rows in each returned {@link
    *     org.apache.arrow.vector.ipc.message.ArrowRecordBatch}
    * @deprecated Deprecated. Use {@link #ScanOptions(long, Optional)} instead.
    */
@@ -56,7 +64,7 @@ public class ScanOptions {
   /**
    * Constructor.
    *
-   * @param batchSize Maximum row number of each returned {@link
+   * @param batchSize Maximum number of rows in each returned {@link
    *     org.apache.arrow.vector.ipc.message.ArrowRecordBatch}
    * @param columns (Optional) Projected columns. {@link Optional#empty()} for scanning all columns.
    *     Otherwise, Only columns present in the Array will be scanned.
@@ -70,6 +78,11 @@ public class ScanOptions {
     this.fragmentScanOptions = Optional.empty();
   }
 
+  /**
+   * Scan all columns.
+   *
+   * @param batchSize Maximum number of rows in each returned batch
+   */
   public ScanOptions(long batchSize) {
     this(batchSize, Optional.empty());
   }
@@ -78,6 +91,7 @@ public class ScanOptions {
     return columns;
   }
 
+  /** Returns the maximum number of rows in each returned batch. */
   public long getBatchSize() {
     return batchSize;
   }
@@ -105,7 +119,7 @@ public class ScanOptions {
     /**
      * Constructor.
      *
-     * @param batchSize Maximum row number of each returned {@link
+     * @param batchSize Maximum number of rows in each returned {@link
      *     org.apache.arrow.vector.ipc.message.ArrowRecordBatch}
      */
     public Builder(long batchSize) {
